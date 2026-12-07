@@ -16,6 +16,9 @@
     <a href="{{ url_for('index') }}" class="btn btn-light btn-touch fw-bold">← Voltar</a>
   </nav>
   <main class="container py-3" style="max-width: 540px;">
+    <div class="alert {{ 'alert-danger' if lista_compras else 'alert-success' }} border-2 border-dark fw-bold mb-3">
+      📊 Resumo: {{ lista_compras|length }} item(ns) em alerta de compra de {{ insumos|length }} cadastrado(s).
+    </div>
     <h2 class="h4 fw-bold mb-3">Materiais do Ateliê</h2>
     {% for item in insumos %}
       <div class="card border-2 border-dark mb-3">
@@ -41,10 +44,9 @@
         </div>
       </div>
     {% endfor %}
-
     {% if lista_compras %}
       <div class="alert alert-warning border-2 border-dark mt-3">
-        <strong>🛒 Lista de Compras Automática</strong>
+        <strong>🛒 Lista de Compras Automática ({{ lista_compras|length }})</strong>
         <ul class="mb-0 mt-1">
           {% for item in lista_compras %}
             <li>{{ item['nome_material'] }} ({{ item['cor_referencia'] }}) — Comprar reposição</li>
@@ -52,7 +54,6 @@
         </ul>
       </div>
     {% endif %}
-
     <hr class="my-4">
     <h3 class="h5 fw-bold mb-3">Cadastrar Novo Material</h3>
     <form method="POST">
