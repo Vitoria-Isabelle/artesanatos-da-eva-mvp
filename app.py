@@ -1,4 +1,3 @@
-cat << 'EOF' > app.py
 import os
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
@@ -8,6 +7,7 @@ from database import get_connection, init_db
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "chave-local-desenvolvimento-eva")
 
+
 def login_obrigatorio(f):
     @wraps(f)
     def decorated(*args, **kwargs):
@@ -16,11 +16,14 @@ def login_obrigatorio(f):
         return f(*args, **kwargs)
     return decorated
 
+
 def calcular_saldo(valor_total, sinal_pago):
     return round(max(0.0, float(valor_total) - float(sinal_pago)), 2)
 
+
 def verificar_estoque_baixo(quantidade_atual, estoque_minimo):
     return float(quantidade_atual) <= float(estoque_minimo)
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -38,10 +41,12 @@ def login():
         flash("Usuário ou senha incorretos.")
     return render_template("login.html")
 
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
 
 @app.route("/")
 @login_obrigatorio
@@ -51,6 +56,7 @@ def index():
     insumos_baixos = conn.execute("SELECT * FROM Insumo WHERE quantidade_atual <= estoque_minimo").fetchall()
     conn.close()
     return render_template("index.html", encomendas=encomendas, insumos_baixos=insumos_baixos)
+
 
 @app.route("/encomenda/nova", methods=["GET", "POST"])
 @login_obrigatorio
@@ -74,7 +80,10 @@ def nova_encomenda():
 
         conn = get_connection()
         conn.execute("""
-            INSERT INTO Encomenda (nome_cliente, telefone_contato, descricao_peca, especificacoes_cores_medidas, data_entrega, valor_total, sinal_pago)
+            INSERT INTO Encomenda (
+                nome_cliente, telefone_contato, descricao_peca,
+                especificacoes_cores_medidas, data_entrega, valor_total, sinal_pago
+            )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (nome_cliente, telefone, descricao_peca, especificacoes, data_entrega, valor_total, sinal_pago))
         conn.commit()
@@ -83,6 +92,7 @@ def nova_encomenda():
         return redirect(url_for("index"))
 
     return render_template("nova_encomenda.html")
+
 
 @app.route("/encomenda/<int:id_encomenda>/quitar", methods=["POST"])
 @login_obrigatorio
@@ -94,6 +104,7 @@ def quitar_saldo(id_encomenda):
     flash("Saldo quitado com sucesso!")
     return redirect(url_for("index"))
 
+
 @app.route("/encomenda/<int:id_encomenda>/concluir", methods=["POST"])
 @login_obrigatorio
 def concluir_encomenda(id_encomenda):
@@ -102,6 +113,7 @@ def concluir_encomenda(id_encomenda):
     conn.commit()
     conn.close()
     return redirect(url_for("index"))
+
 
 @app.route("/estoque", methods=["GET", "POST"])
 @login_obrigatorio
@@ -116,7 +128,10 @@ def estoque():
         minimo = float(request.form.get("estoque_minimo", 1))
         if nome and cor and qtd >= 0 and minimo >= 0:
             conn.execute("""
-                INSERT INTO Insumo (nome_material, categoria, cor_referencia, unidade_medida, quantidade_atual, estoque_minimo)
+                INSERT INTO Insumo (
+                    nome_material, categoria, cor_referencia,
+                    unidade_medida, quantidade_atual, estoque_minimo
+                )
                 VALUES (?, ?, ?, ?, ?, ?)
             """, (nome, categoria, cor, unidade, qtd, minimo))
             conn.commit()
@@ -126,17 +141,21 @@ def estoque():
     conn.close()
     return render_template("estoque.html", insumos=insumos, lista_compras=lista_compras)
 
+
 @app.route("/estoque/<int:id_insumo>/ajustar", methods=["POST"])
 @login_obrigatorio
 def ajustar_estoque(id_insumo):
     delta = float(request.form.get("delta", 0))
     conn = get_connection()
-    conn.execute("UPDATE Insumo SET quantidade_atual = MAX(0, quantidade_atual + ?) WHERE id_insumo = ?", (delta, id_insumo))
+    conn.execute(
+        "UPDATE Insumo SET quantidade_atual = MAX(0, quantidade_atual + ?) WHERE id_insumo = ?",
+        (delta, id_insumo)
+    )
     conn.commit()
     conn.close()
     return redirect(url_for("estoque"))
 
+
 if __name__ == "__main__":
     init_db()
     app.run(debug=True)
-EOF
