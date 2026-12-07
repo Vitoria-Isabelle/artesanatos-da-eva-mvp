@@ -20,30 +20,13 @@
       {% if messages %}<div class="alert alert-danger fw-bold">{{ messages[0] }}</div>{% endif %}
     {% endwith %}
     <form method="POST">
-      <div class="mb-3">
-        <label class="form-label fw-bold">Nome da cliente *</label>
-        <input type="text" name="nome_cliente" class="form-control border-2 border-dark" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Peça *</label>
-        <input type="text" name="descricao_peca" class="form-control border-2 border-dark" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Cores e medidas *</label>
-        <input type="text" name="especificacoes" class="form-control border-2 border-dark" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Data de entrega *</label>
-        <input type="date" name="data_entrega" class="form-control border-2 border-dark" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Valor total (R$) *</label>
-        <input type="number" step="0.01" min="0" name="valor_total" class="form-control border-2 border-dark" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Sinal pago (R$) *</label>
-        <input type="number" step="0.01" min="0" name="sinal_pago" class="form-control border-2 border-dark" required>
-      </div>
+      <div class="mb-3"><label class="form-label fw-bold">Nome da cliente *</label><input type="text" name="nome_cliente" class="form-control border-2 border-dark" required></div>
+      <div class="mb-3"><label class="form-label fw-bold">Telefone / WhatsApp</label><input type="tel" name="telefone_contato" placeholder="(11) 99999-9999" class="form-control border-2 border-dark"></div>
+      <div class="mb-3"><label class="form-label fw-bold">Peça *</label><input type="text" name="descricao_peca" class="form-control border-2 border-dark" required></div>
+      <div class="mb-3"><label class="form-label fw-bold">Cores e medidas *</label><input type="text" name="especificacoes" class="form-control border-2 border-dark" required></div>
+      <div class="mb-3"><label class="form-label fw-bold">Data de entrega *</label><input type="date" name="data_entrega" class="form-control border-2 border-dark" required></div>
+      <div class="mb-3"><label class="form-label fw-bold">Valor total (R$) *</label><input type="number" step="0.01" min="0" name="valor_total" class="form-control border-2 border-dark" required></div>
+      <div class="mb-3"><label class="form-label fw-bold">Sinal pago (R$) *</label><input type="number" step="0.01" min="0" name="sinal_pago" class="form-control border-2 border-dark" required></div>
       <button type="submit" class="btn btn-success btn-touch w-100 fw-bold">Salvar Pedido</button>
     </form>
   </main>
