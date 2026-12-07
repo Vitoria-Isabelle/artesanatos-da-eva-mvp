@@ -13,3 +13,8 @@ Sistema web mobile-first desenvolvido para auxiliar o microempreendimento **Arte
 * `database.py` — Criação das tabelas (`Encomenda` e `Insumo`) e consultas parametrizadas
 * `templates/` — Telas HTML responsivas com foco em acessibilidade (fontes ampliadas, alto contraste e botões de toque facilitado)
 * `tests/` — Testes automatizados das regras de saldo e alerta de estoque mínimo
+
+## Como executar localmente
+1. Instale as dependências: `pip install -r requirements.txt`
+2. Inicie a aplicação: `python app.py`
+3. Execute os testes: `python -m unittest discover tests`
