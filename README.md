@@ -1,2 +1,15 @@
-# artesanatos-da-eva-mvp
-MVP de controle de encomendas e estoque com alertas para o ateliê Artesanatos da Eva (Python, Flask e SQLite).
+# Artesanatos da Eva — MVP
+
+Sistema web mobile-first desenvolvido para auxiliar o microempreendimento **Artesanatos da Eva** no controle de encomendas sob medida, prazos de entrega, pagamentos (sinais e saldos) e estoque de materiais (linhas, fios e tecidos) com geração automática de lista de compras.
+
+## Tecnologias Utilizadas
+* **Linguagem:** Python 3.12
+* **Framework Web:** Flask 3.0
+* **Banco de Dados:** SQLite 3
+* **Interface Responsiva:** HTML5, CSS3 e Bootstrap 5.3
+
+## Estrutura Planejada do Projeto
+* `app.py` — Rotas da aplicação, regras de negócio e autenticação
+* `database.py` — Criação das tabelas (`Encomenda` e `Insumo`) e consultas parametrizadas
+* `templates/` — Telas HTML responsivas com foco em acessibilidade (fontes ampliadas, alto contraste e botões de toque facilitado)
+* `tests/` — Testes automatizados das regras de saldo e alerta de estoque mínimo
