@@ -1,3 +1,4 @@
+cat << 'EOF' > app.py
 import os
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
@@ -46,12 +47,8 @@ def logout():
 @login_obrigatorio
 def index():
     conn = get_connection()
-    encomendas = conn.execute(
-        "SELECT * FROM Encomenda ORDER BY data_entrega ASC"
-    ).fetchall()
-    insumos_baixos = conn.execute(
-        "SELECT * FROM Insumo WHERE quantidade_atual <= estoque_minimo"
-    ).fetchall()
+    encomendas = conn.execute("SELECT * FROM Encomenda ORDER BY data_entrega ASC").fetchall()
+    insumos_baixos = conn.execute("SELECT * FROM Insumo WHERE quantidade_atual <= estoque_minimo").fetchall()
     conn.close()
     return render_template("index.html", encomendas=encomendas, insumos_baixos=insumos_baixos)
 
@@ -60,6 +57,7 @@ def index():
 def nova_encomenda():
     if request.method == "POST":
         nome_cliente = request.form.get("nome_cliente", "").strip()
+        telefone = request.form.get("telefone_contato", "").strip()
         descricao_peca = request.form.get("descricao_peca", "").strip()
         especificacoes = request.form.get("especificacoes", "").strip()
         data_entrega = request.form.get("data_entrega", "").strip()
@@ -76,15 +74,25 @@ def nova_encomenda():
 
         conn = get_connection()
         conn.execute("""
-            INSERT INTO Encomenda (nome_cliente, descricao_peca, especificacoes_cores_medidas, data_entrega, valor_total, sinal_pago)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (nome_cliente, descricao_peca, especificacoes, data_entrega, valor_total, sinal_pago))
+            INSERT INTO Encomenda (nome_cliente, telefone_contato, descricao_peca, especificacoes_cores_medidas, data_entrega, valor_total, sinal_pago)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (nome_cliente, telefone, descricao_peca, especificacoes, data_entrega, valor_total, sinal_pago))
         conn.commit()
         conn.close()
         flash("Encomenda salva com sucesso!")
         return redirect(url_for("index"))
 
     return render_template("nova_encomenda.html")
+
+@app.route("/encomenda/<int:id_encomenda>/quitar", methods=["POST"])
+@login_obrigatorio
+def quitar_saldo(id_encomenda):
+    conn = get_connection()
+    conn.execute("UPDATE Encomenda SET sinal_pago = valor_total WHERE id_encomenda = ?", (id_encomenda,))
+    conn.commit()
+    conn.close()
+    flash("Saldo quitado com sucesso!")
+    return redirect(url_for("index"))
 
 @app.route("/encomenda/<int:id_encomenda>/concluir", methods=["POST"])
 @login_obrigatorio
@@ -123,10 +131,7 @@ def estoque():
 def ajustar_estoque(id_insumo):
     delta = float(request.form.get("delta", 0))
     conn = get_connection()
-    conn.execute(
-        "UPDATE Insumo SET quantidade_atual = MAX(0, quantidade_atual + ?) WHERE id_insumo = ?",
-        (delta, id_insumo)
-    )
+    conn.execute("UPDATE Insumo SET quantidade_atual = MAX(0, quantidade_atual + ?) WHERE id_insumo = ?", (delta, id_insumo))
     conn.commit()
     conn.close()
     return redirect(url_for("estoque"))
@@ -134,3 +139,4 @@ def ajustar_estoque(id_insumo):
 if __name__ == "__main__":
     init_db()
     app.run(debug=True)
+EOF
