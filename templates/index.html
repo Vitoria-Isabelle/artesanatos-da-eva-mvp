@@ -15,22 +15,17 @@
     <span class="navbar-brand fw-bold fs-4">Artesanatos da Eva</span>
     <a href="{{ url_for('logout') }}" class="btn btn-light btn-touch">Sair</a>
   </nav>
-
   <main class="container py-3" style="max-width: 540px;">
     {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <div class="alert alert-success fw-bold">{{ messages[0] }}</div>
-      {% endif %}
+      {% if messages %}<div class="alert alert-success fw-bold">{{ messages[0] }}</div>{% endif %}
     {% endwith %}
-
     <div class="d-grid gap-2 d-flex mb-3">
       <a href="{{ url_for('nova_encomenda') }}" class="btn btn-success btn-touch flex-fill">+ Nova Encomenda</a>
       <a href="{{ url_for('estoque') }}" class="btn btn-dark btn-touch flex-fill">Ver Estoque</a>
     </div>
-
     {% if insumos_baixos %}
       <div class="alert alert-warning border-2 border-dark" role="alert">
-        <strong>⚠️ Atenção: Estoque Baixo</strong>
+        <strong>⚠️ Atenção: {{ insumos_baixos|length }} item(ns) com Estoque Baixo</strong>
         <ul class="mb-0 mt-1">
           {% for item in insumos_baixos %}
             <li>{{ item['nome_material'] }} ({{ item['cor_referencia'] }}) — resta {{ item['quantidade_atual'] }} {{ item['unidade_medida'] }}</li>
@@ -38,15 +33,20 @@
         </ul>
       </div>
     {% endif %}
-
     <h2 class="h4 fw-bold border-bottom pb-2 mb-3">Próximas Entregas</h2>
     {% for ped in encomendas %}
+      {% set saldo = ped['valor_total'] - ped['sinal_pago'] %}
       <div class="card border-2 border-dark mb-3">
         <div class="card-body">
-          <p class="mb-1"><strong>Cliente:</strong> {{ ped['nome_cliente'] }}</p>
+          <p class="mb-1"><strong>Cliente:</strong> {{ ped['nome_cliente'] }} {% if ped['telefone_contato'] %}({{ ped['telefone_contato'] }}){% endif %}</p>
           <p class="mb-1"><strong>Peça:</strong> {{ ped['descricao_peca'] }} ({{ ped['especificacoes_cores_medidas'] }})</p>
-          <p class="mb-2"><strong>Entrega:</strong> {{ ped['data_entrega'] }} | <strong>Falta:</strong> R$ {{ "%.2f"|format(ped['valor_total'] - ped['sinal_pago']) }}</p>
+          <p class="mb-2"><strong>Entrega:</strong> {{ ped['data_entrega'] }} | <strong>Falta:</strong> R$ {{ "%.2f"|format(saldo) }}</p>
           <span class="badge bg-primary fs-6 mb-2">Status: {{ ped['status_producao'] }}</span>
+          {% if saldo > 0 %}
+            <form method="POST" action="{{ url_for('quitar_saldo', id_encomenda=ped['id_encomenda']) }}">
+              <button type="submit" class="btn btn-warning border-2 border-dark btn-touch w-100 mt-2">💲 Quitar Saldo (R$ {{ "%.2f"|format(saldo) }})</button>
+            </form>
+          {% endif %}
           {% if ped['status_producao'] != 'Concluído' %}
             <form method="POST" action="{{ url_for('concluir_encomenda', id_encomenda=ped['id_encomenda']) }}">
               <button type="submit" class="btn btn-outline-success btn-touch w-100 mt-2">✓ Marcar como Concluído</button>
